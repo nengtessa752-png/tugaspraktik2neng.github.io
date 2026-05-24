@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Tracking Delivery Order</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+
+  <style>
+
+    body{
+      margin:0;
+      padding:30px;
+      font-family:Arial;
+      background:linear-gradient(135deg,#0f4c81,#7b2ff7);
+      min-height:100vh;
+      color:white;
+    }
+
+    h1{
+      font-size:45px;
+      margin-bottom:30px;
+    }
+
+    .form-box{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:15px;
+      margin-bottom:30px;
+    }
+
+    input,
+    select,
+    button{
+      padding:15px;
+      border:none;
+      border-radius:12px;
+      font-size:16px;
+    }
+
+    button{
+      background:#7c3aed;
+      color:white;
+      cursor:pointer;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:rgba(0,0,0,0.2);
+    }
+
+    th{
+      background:#2563eb;
+      padding:15px;
+    }
+
+    td{
+      padding:15px;
+      border:1px solid rgba(255,255,255,0.2);
+      text-align:center;
+    }
+
+    .edit{
+      background:orange;
+      color:white;
+      margin-right:5px;
+    }
+
+    .hapus{
+      background:red;
+      color:white;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<div id="app">
+
+  <h1>🚚 Tracking Delivery Order</h1>
+
+  <div class="form-box">
+
+    <input
+      type="text"
+      v-model="form.nim"
+      placeholder="NIM"
+    >
+
+    <input
+      type="text"
+      v-model="form.nama"
+      placeholder="Nama"
+    >
+
+    <select v-model="form.ekspedisi">
+
+      <option value="">
+        Pilih Ekspedisi
+      </option>
+
+      <option
+        v-for="item in pengirimanList"
+      >
+        {{ item.nama }}
+      </option>
+
+    </select>
+
+    <select v-model="form.paket">
+
+      <option value="">
+        Pilih Paket
+      </option>
+
+      <option
+        v-for="item in paket"
+      >
+        {{ item.nama }}
+      </option>
+
+    </select>
+
+    <button @click="simpanDO">
+      Simpan DO
+    </button>
+
+  </div>
+
+  <table>
+
+    <thead>
+
+      <tr>
+
+        <th>No DO</th>
+        <th>NIM</th>
+        <th>Nama</th>
+        <th>Ekspedisi</th>
+        <th>Paket</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Aksi</th>
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      <tr v-for="(item, index) in tracking">
+
+        <td>{{ item.nomor }}</td>
+        <td>{{ item.nim }}</td>
+        <td>{{ item.nama }}</td>
+        <td>{{ item.ekspedisi }}</td>
+        <td>{{ item.paket }}</td>
+        <td>Rp {{ item.total }}</td>
+        <td>{{ item.status }}</td>
+
+        <td>
+
+          <button
+            class="edit"
+            @click="editDO(index)"
+          >
+            Edit
+          </button>
+
+          <button
+            class="hapus"
+            @click="hapusDO(index)"
+          >
+            Hapus
+          </button>
+
+        </td>
+
+      </tr>
+
+    </tbody>
+
+  </table>
+
+</div>
+
+<script>
+
+new Vue({
+
+  el:'#app',
+
+  data:{
+
+    pengirimanList:[
+      { nama:'JNE' },
+      { nama:'J&T' },
+      { nama:'SiCepat' }
+    ],
+
+    paket:[
+      { nama:'PAKET IPS Dasar' },
+      { nama:'PAKET IPA Dasar' }
+    ],
+
+    tracking:[
+
+      {
+        nomor:'DO2025-0001',
+        nim:'123456789',
+        nama:'Rina Wulandari',
+        ekspedisi:'JNE',
+        paket:'PAKET IPS Dasar',
+        total:120000,
+        status:'Dalam Perjalanan'
+      }
+
+    ],
+
+    form:{
+      nim:'',
+      nama:'',
+      ekspedisi:'',
+      paket:''
+    },
+
+    editIndex:null
+
+  },
+
+  methods:{
+
+    simpanDO(){
+
+      if(this.editIndex !== null){
+
+        this.tracking[this.editIndex].nim =
+        this.form.nim;
+
+        this.tracking[this.editIndex].nama =
+        this.form.nama;
+
+        this.tracking[this.editIndex].ekspedisi =
+        this.form.ekspedisi;
+
+        this.tracking[this.editIndex].paket =
+        this.form.paket;
+
+        this.editIndex = null;
+
+      }else{
+
+        this.tracking.push({
+
+          nomor:'DO2025-000' + (this.tracking.length + 1),
+
+          nim:this.form.nim,
+
+          nama:this.form.nama,
+
+          ekspedisi:this.form.ekspedisi,
+
+          paket:this.form.paket,
+
+          total:120000,
+
+          status:'Diproses'
+
+        });
+
+      }
+
+      this.form.nim='';
+      this.form.nama='';
+      this.form.ekspedisi='';
+      this.form.paket='';
+
+    },
+
+    editDO(index){
+
+      this.form.nim =
+      this.tracking[index].nim;
+
+      this.form.nama =
+      this.tracking[index].nama;
+
+      this.form.ekspedisi =
+      this.tracking[index].ekspedisi;
+
+      this.form.paket =
+      this.tracking[index].paket;
+
+      this.editIndex = index;
+
+    },
+
+    hapusDO(index){
+
+      this.tracking.splice(index,1);
+
+    }
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
